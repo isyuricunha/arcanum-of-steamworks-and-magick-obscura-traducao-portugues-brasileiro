@@ -1,4 +1,4 @@
-name: deploy release and notes / change logs
+name: Auto release
 
 on:
   push:
@@ -12,163 +12,163 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  release:
+    name: Tag, write notes and publish
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: [3.11]
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the repository
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: set tag name
+      - name: Decide the release tag
         id: set_tag
         shell: bash
         run: |
           set -euo pipefail
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
-            # For manual testing, use a default tag or allow input
             echo "tag_name=test-release-$(date +%Y%m%d%H%M%S)" >> "$GITHUB_OUTPUT"
           elif [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
-            # For tag pushes, use the actual tag name
             echo "tag_name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           else
-            # For branch pushes, generate a version tag automatically
-            # Get the latest tag and increment version
             latest_tag=$(git describe --tags --match 'v*' --abbrev=0 2>/dev/null || echo "v0.0.0")
-
-            # Extract version components
             if [[ "$latest_tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-              major=${BASH_REMATCH[1]}
-              minor=${BASH_REMATCH[2]}
-              patch=${BASH_REMATCH[3]}
-
-              # Increment patch version
-              new_patch=$((patch + 1))
-              new_tag="v${major}.${minor}.${new_patch}"
+              echo "tag_name=v${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))" >> "$GITHUB_OUTPUT"
             else
-              # Fallback if version format is not recognized
-              new_tag="v1.0.0"
+              echo "tag_name=v1.0.0" >> "$GITHUB_OUTPUT"
             fi
-
-            echo "tag_name=${new_tag}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: create and push tag
+      - name: Create and push the tag
         if: github.event_name == 'push' && !contains(github.ref, 'refs/tags/')
         shell: bash
         run: |
           set -euo pipefail
+          tag_name="${{ steps.set_tag.outputs.tag_name }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag_name" -m "Release $tag_name"
+          git push origin "$tag_name"
 
-          # Only create tag for branch pushes, not for existing tag pushes
-          if [[ "${GITHUB_REF:-}" != refs/tags/* ]]; then
-            tag_name="${{ steps.set_tag.outputs.tag_name }}"
-
-            # Configure git user for tag creation
-            git config user.name "GitHub Actions"
-            git config user.email "actions@github.com"
-
-            # Create annotated tag
-            git tag -a "$tag_name" -m "Automated release $tag_name"
-
-            # Push tag to repository
-            git push origin "$tag_name"
-          fi
-
-      # DO MY BUILD HERE
-      # IN CASE OF FAILURE, THE STEP BELOW WILL NOT RUN.
-
-      - name: validate release token
-        env:
-          release_token: ${{ secrets.RELEASE_TOKEN }}
-        run: |
-          if [ -z "$release_token" ]; then
-            echo "RELEASE_TOKEN secret is not set. Create a classic PAT with repo scope and add it as a GitHub Actions secret named RELEASE_TOKEN."
-            exit 1
-          fi
-
-      - name: generate release notes
+      - name: Organize the release notes
         id: release_notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-
           current_tag="${{ steps.set_tag.outputs.tag_name }}"
-
           previous_tag=$(git describe --tags --abbrev=0 --match 'v*' "${current_tag}^" 2>/dev/null || true)
+          repo_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          body="release_body.md"
+          : > "$body"
 
-          if [ -z "$previous_tag" ]; then
-            range=""
+          {
+            echo "**Tradução em Português Brasileiro para Arcanum: Of Steamworks and Magick Obscura.**"
+            echo ""
+            echo "## Instalação"
+            echo ""
+            echo "Baixe o \`translated_ptbr.zip\` ou o \`translated_ptbr.7z\` nos arquivos desta release e siga o [guia de instalação no README](${repo_url}#instalação)."
+            echo ""
+            if [ -n "$previous_tag" ]; then
+              echo "## O que mudou desde ${previous_tag}"
+            else
+              echo "## O que mudou"
+            fi
+            echo ""
+          } >> "$body"
+
+          workdir=$(mktemp -d)
+          if [ -n "$previous_tag" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/compare/${previous_tag}...${current_tag}" \
+              --jq '.commits[] | [.sha, (.commit.message | split("\n")[0]), (.author.login // .commit.author.name)] | @tsv' \
+              > "${workdir}/commits.tsv" || true
           else
-            range="${previous_tag}..${current_tag}"
+            gh api "repos/${GITHUB_REPOSITORY}/commits/${current_tag}?per_page=100" \
+              --jq '.[] | [.sha, (.commit.message | split("\n")[0]), (.author.login // .commit.author.name)] | @tsv' \
+              > "${workdir}/commits.tsv" || true
           fi
 
-          tmp_body_file="release_body.md"
+          declare -A authors
+          while IFS=$'\t' read -r sha subject author; do
+            [ -n "${sha:-}" ] || continue
+            short="${sha:0:7}"
+            line="- ${subject} ([${short}](${repo_url}/commit/${sha}))"
+            case "$subject" in
+              feat:*|feat\(*) file="feat" ;;
+              fix:*|fix\(*)   file="fix" ;;
+              docs:*|docs\(*) file="docs" ;;
+              *)              file="other" ;;
+            esac
+            echo "$line" >> "${workdir}/${file}.txt"
+            if [ -n "${author:-}" ] && [ "$author" != "github-actions[bot]" ]; then
+              authors["$author"]=1
+            fi
+          done < "${workdir}/commits.tsv"
 
-          cat > "$tmp_body_file" << 'EOF'
+          emit() {
+            local heading="$1" file="$2"
+            if [ -s "$file" ]; then
+              echo "### ${heading}" >> "$body"
+              echo "" >> "$body"
+              cat "$file" >> "$body"
+              echo "" >> "$body"
+            fi
+          }
+          emit "Novidades" "${workdir}/feat.txt"
+          emit "Correções" "${workdir}/fix.txt"
+          emit "Documentação" "${workdir}/docs.txt"
+          emit "Outras mudanças" "${workdir}/other.txt"
+
+          if [ ! -s "${workdir}/feat.txt" ] && [ ! -s "${workdir}/fix.txt" ] && [ ! -s "${workdir}/docs.txt" ] && [ ! -s "${workdir}/other.txt" ]; then
+            echo "- Nenhum commit novo nesta versão." >> "$body"
+            echo "" >> "$body"
+          fi
+
+          if [ "${#authors[@]}" -gt 0 ]; then
+            echo "## Créditos" >> "$body"
+            echo "" >> "$body"
+            for a in "${!authors[@]}"; do
+              echo "- [@${a}](https://github.com/${a})" >> "$body"
+            done
+            echo "" >> "$body"
+          fi
+
+          cat >> "$body" << 'SUPPORT_EOF'
           ## Apoie o projeto!
 
           <p align="center">
-          
+
           ![APOIE O PROJETO!](https://i.pinimg.com/736x/c3/2f/7f/c32f7f205519e96b5e9c4b18362ddddb.jpg)
-          
+
           <p/>
 
           Se você achar o projeto útil, você pode me apoiar via pix: pix@yuricunha.com ou via QR Code:
 
           <p align="center">
-          
+
           ![APOIE O PROJETO!](https://i.imgur.com/jx1MAIO.png)
-          
+
           <p/>
 
           Essa é uma ótima maneira de me mostrar que você deseja que eu continue desenvolvendo e trabalhando neste projeto por muitos anos - ou enquanto o jogo for atualizado.
 
           Cuide-se! 🍻
-          EOF
+          SUPPORT_EOF
 
-          echo "" >> "$tmp_body_file"
+          echo "body_file=${body}" >> "$GITHUB_OUTPUT"
 
-          if [ -z "$previous_tag" ]; then
-            echo "## Commits" >> "$tmp_body_file"
-          else
-            echo "## Commits desde ${previous_tag}" >> "$tmp_body_file"
-          fi
-
-          if [ -z "$range" ]; then
-            log_lines=$(git log --format='%H%x09%s')
-          else
-            log_lines=$(git log --format='%H%x09%s' "$range")
-          fi
-
-          if [ -z "$log_lines" ]; then
-            echo "- (nenhum commit encontrado)" >> "$tmp_body_file"
-          else
-            while IFS=$'\t' read -r sha subject; do
-              short_sha=$(echo "$sha" | cut -c1-7)
-              url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${sha}"
-              echo "- ${subject} ([${short_sha}](${url}))" >> "$tmp_body_file"
-            done <<< "$log_lines"
-          fi
-
-          echo "body_file=${tmp_body_file}" >> "$GITHUB_OUTPUT"
-
-      - name: create github release
+      - name: Publish the release
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-
           current_tag="${{ steps.set_tag.outputs.tag_name }}"
           title="Release ${current_tag}"
-
           shopt -s nullglob
-          assets=( *.zip *.7zip *.7z )
-
+          assets=( *.zip *.7z )
           if gh release view "$current_tag" >/dev/null 2>&1; then
             gh release edit "$current_tag" --title "$title" --notes-file "${{ steps.release_notes.outputs.body_file }}"
             if [ ${#assets[@]} -gt 0 ]; then
