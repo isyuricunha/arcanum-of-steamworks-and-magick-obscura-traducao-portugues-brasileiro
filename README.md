@@ -2,148 +2,117 @@
 
 > **Participe da comunidade no Discord:** <https://discord.gg/uFEwSMwUYb>
 
-## 📦 Instalação da Tradução
+Tradução completa do Arcanum para PT-BR: diálogos, interface, regras e, a partir da
+[v1.0.8](https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro/releases/tag/v1.0.8),
+os textos de módulo que ficavam em inglês (livros, jornais, boatos, bilhetes, placas,
+telegramas e diário de missões).
 
-Este é um guia **detalhado** passo a passo para instalar a tradução em Português Brasileiro para o jogo Arcanum. Siga as instruções cuidadosamente.
+## O que está traduzido
 
----
+- **Diálogos** (`dlg/`): todos os personagens do jogo
+- **Interface e mensagens** (`mes/`): menus, combate, inventário, opções e telas do sistema
+- **Regras** (`rules/`): descrições e mensagens dos sistemas do jogo
+- **Textos de módulo** (`mes/`): livros, jornais de Tarant e Vendigroth, boatos entre NPCs
+  (com concordância ajustada pelo gênero de quem fala e de quem ouve), bilhetes, placas de
+  altar, telegramas, log de missões, bênçãos, maldições, descrições de área e efeitos de item
 
-### 🔧 Requisitos
+Os textos de módulo foram escritos sobre o Unofficial Arcanum Patch 2.0.2, com a mesma
+terminologia da tradução base (Dama Prateada, Submundo dos Ladrões, Clã da Montanha Negra,
+Mão Molocheana), e validados contra o original: prefixos de fonte e alinhamento, quebras de
+linha, tokens `%s`/`%d` e entradas vazias de propósito batem com o inglês. Enigmas que
+dependiam de trocadilhos em inglês foram reescritos como enigmas em português.
 
-1. **Jogo Arcanum instalado** - Você precisa ter o jogo Arcanum: Of Steamworks and Magick Obscura instalado em seu computador
-2. **Arquivo de tradução** - Baixe o arquivo `translated_ptbr.7z` ou `translated_ptbr.zip` das [releases](https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro/releases)
-3. **Programa para extrair arquivos** - Você precisará de um programa como:
-   - [7-Zip](https://www.7-zip.org/) (recomendado)
-   - WinRAR
-   - WinZip
-   - O descompactador padrão do Windows
+## Requisitos
 
----
+1. **Arcanum: Of Steamworks and Magick Obscura**, versão em inglês do jogo
+2. **Recomendado:** [Unofficial Arcanum Patch (UAP) 2.0.2](https://terra-arcanum.com/drog/uap.html),
+   do Drog Black Tooth. A tradução dos textos de módulo foi feita sobre essa versão
+3. Um descompactador: [7-Zip](https://www.7-zip.org/) (recomendado), WinRAR ou o do Windows
 
-### 📥 Passo 1: Baixar a Tradução
+## Instalação
 
-1. Acesse a página de [releases](https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro/releases)
-2. Na seção "Assets", clique em `translated_ptbr.7z` ou `translated_ptbr.zip` para baixar
-3. Escolha um local fácil de encontrar (como a área de trabalho ou pasta de downloads)
+### 1. Baixe a tradução
 
----
+Baixe o `translated_ptbr.7z` (ou `translated_ptbr.zip`) na página de
+[releases](https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro/releases).
 
-### 🗂️ Passo 2: Extrair os Arquivos
+### 2. Extraia o arquivo
 
-**Método 1: Usando 7-Zip**
+Extraia com o 7-Zip ("Extrair aqui"). Vai aparecer uma pasta `translated_ptbr` com três
+subpastas: `dlg`, `mes` e `rules`.
 
-1. Clique com o botão direito no arquivo `translated_ptbr.7z` ou `translated_ptbr.zip`
-2. Selecione "7-Zip" > "Extrair aqui" ou "Extrair para translated_ptbr\"
-3. Uma pasta chamada `translated_ptbr` será criada
+### 3. Localize a pasta do jogo
 
-**Método 2: Usando o Windows Explorer**
+- **Steam:** `...\steamapps\common\Arcanum\Arcanum` (repare na segunda pasta `Arcanum`,
+  a de dentro, que contém `data` e `modules`)
+- **GOG:** a pasta escolhida na instalação, por exemplo `C:\GOG Games\Arcanum`
 
-1. Clique duas vezes no arquivo `translated_ptbr.zip`
-2. Clique em "Extrair tudo" no menu superior
-3. Escolha um local para extrair (como a área de trabalho)
-4. Clique em "Extrair"
+Pelo Steam: botão direito no jogo, Gerenciar, Procurar arquivos locais, e entre na pasta
+`Arcanum` de dentro.
 
-**Método 3: Usando WinRAR**
+### 4. Copie as pastas para `data`
 
-1. Clique com o botão direito no arquivo
-2. Selecione "Extrair aqui" ou "Extrair para translated_ptbr\"
-3. Aguarde a extração ser concluída
+Copie o conteúdo de `translated_ptbr` para a pasta `data` do jogo:
 
----
+- `translated_ptbr\dlg` para `<jogo>\data\dlg`
+- `translated_ptbr\mes` para `<jogo>\data\mes`
+- `translated_ptbr\rules` para `<jogo>\data\rules`
 
-### 🎮 Passo 3: Localizar a Pasta do Jogo
+Quando o Windows perguntar sobre substituir arquivos, escolha substituir todos.
 
-Você precisa encontrar onde o jogo Arcanum está instalado em seu computador. O local pode variar dependendo de onde você instalou:
+### 5. Usuários do UAP: passo extra para os textos de módulo
 
-**Locais comuns:**
+Com o UAP 2.0.2 instalado, o arquivo `modules\Arcanum.PATCH1` do patch tem prioridade sobre
+`data\mes`, e os textos de módulo (livros, boatos, jornais e afins) podem continuar em
+inglês. Nesse caso, copie o conteúdo de `translated_ptbr\mes` também para
+`<jogo>\modules\Arcanum\mes`, criando a pasta se ela não existir.
 
-- `C:\Program Files (x86)\Steam\steamapps\common\Arcanum`
-- `C:\GOG Games\Arcanum`
-- `C:\Jogos\Arcanum`
-- `C:\Arcanum`
+Sem o UAP, esse passo não é necessário. Com o UAP, ele costuma ser obrigatório.
 
-**Como encontrar manualmente:**
+### 6. Limpe o cache se algo não mudar
 
-1. Abra o Windows Explorer (tecla Windows + E)
-2. Na barra de pesquisa, digite "Arcanum" e pressione Enter
-3. Procure pela pasta que contém o arquivo `Arcanum.exe`
-4. Dentro dessa pasta, você verá uma pasta chamada `data`
+O jogo guarda cache de textos e mapas. Se alguns textos continuarem em inglês depois da
+instalação, execute o `CleanCache.bat` na pasta do jogo e abra o jogo de novo.
 
----
+### 7. Jogue
 
-### 📁 Passo 4: Copiar os Arquivos da Tradução
+Recomendado começar um jogo novo: o UAP avisa que saves antigos são incompatíveis, e os
+textos de módulo aparecem conforme você avança no jogo.
 
-1. Abra a pasta `translated_ptbr` que você extraiu
-2. Você verá **3 pastas**:
-   - `dlg` (diálogos)
-   - `mes` (mensagens)
-   - `rules` (regras)
+## Solução de problemas
 
-3. **Selecione as 3 pastas** (clique em uma, segure Ctrl e clique nas outras duas)
-4. Copie as pastas (Ctrl + C ou clique direito > Copiar)
+- **Alguns textos continuam em inglês** → faça o passo 5 (copiar `mes` também para
+  `modules\Arcanum\mes`) e rode o `CleanCache.bat` antes de testar de novo
+- **O jogo não abre pelo Steam depois do UAP** → comportamento documentado do patch: use o
+  atalho criado pelo instalador do UAP, ou desative o overlay do Steam
+- **Não encontro a pasta do jogo** → procure a pasta que contém `data` e `modules`; no
+  Steam, é a pasta `Arcanum` de dentro de `steamapps\common\Arcanum`
+- **Arquivo corrompido** → baixe novamente e extraia com o 7-Zip
 
-5. Navegue até a pasta `data` do jogo Arcanum
-6. Cole as pastas dentro da pasta `data` (Ctrl + V ou clique direito > Colar)
+## Créditos
 
-7. **Importante:** Quando perguntado se deseja substituir arquivos, clique em **"Sim para todos"**
+- [Yuri Cunha](https://github.com/isyuricunha) (isyuricunha): tradução base
+  (diálogos, interface e regras)
+- [raphaborralho](https://github.com/raphaborralho): textos de módulo da v1.0.8
+  ([PR #1](https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro/pull/1)),
+  incluindo os enigmas reescritos em português
+- [Drog Black Tooth](https://terra-arcanum.com/drog/uap.html) e a comunidade Terra-Arcanum
+  pelo Unofficial Arcanum Patch
 
----
+## Doações
 
-### ✅ Passo 5: Verificar a Instalação
-
-1. Abra a pasta `data` do jogo
-2. Verifique se as pastas `dlg`, `mes` e `rules` estão presentes
-3. Abra cada pasta e verifique se há arquivos dentro delas
-4. Inicie o jogo e verifique se os textos estão em Português
-
----
-
-### 💡 Dicas e Solução de Problemas
-
-**Problema: Não consigo encontrar a pasta do jogo**
-
-- Tente procurar por "Arcanum.exe" no Windows Explorer
-- Se você instalou pelo Steam, clique com o botão direito no jogo > Propriedades > Arquivos locais > Procurar arquivos locais
-
-**Problema: O jogo não está em Português**
-
-- Verifique se você copiou as pastas para o local correto (`Arcanum\data`)
-- Certifique-se de que substituiu os arquivos existentes
-- Tente reiniciar o jogo
-
-**Problema: Arquivos corrompidos**
-
-- Baixe novamente o arquivo de tradução
-- Extraia novamente usando um programa diferente (recomendamos 7-Zip)
-
----
-
-### 💰 Doações
-
-Se você gostou da tradução e quer apoiar o projeto, pode fazer uma doação via PIX:
+Se a tradução te ajudou, você pode apoiar o projeto via PIX:
 
 **Chave PIX:** `pix@yuricunha.com`
 
----
+## Licença
 
-### 📜 Licença
+Este projeto está licenciado sob a [AGPL-3.0](LICENSE). Você pode usar, modificar e
+distribuir livremente, mantendo a mesma licença e os devidos créditos.
 
-Este projeto está licenciado sob a **AGPL-3.0 License**. Você pode usar, modificar e distribuir livremente, desde que mantenha a mesma licença e dê os devidos créditos.
+## Links
 
----
-
-### 🔗 Links Importantes
-
-- **Releases:** [https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro/releases](https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro/releases)
-- **Repositório:** [https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro](https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro)
-- **Discord:** [https://discord.com/invite/aYbWBr4](https://discord.com/invite/aYbWBr4)
-
----
-
-### 📢 Suporte
-
-Se você tiver problemas ou dúvidas, entre em contato através do Discord ou abra uma issue no GitHub.
-
----
-
-**Aproveite o jogo em Português!** 🎮🇧🇷
+- [Releases](https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro/releases)
+- [Repositório](https://github.com/isyuricunha/arcanum-of-steamworks-and-magick-obscura-traducao-portugues-brasileiro)
+- [Discord da comunidade](https://discord.gg/uFEwSMwUYb)
+- [Unofficial Arcanum Patch](https://terra-arcanum.com/drog/uap.html)
