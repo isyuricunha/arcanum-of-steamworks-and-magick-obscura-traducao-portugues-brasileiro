@@ -22,6 +22,13 @@ Mão Molocheana), e validados contra o original: prefixos de fonte e alinhamento
 linha, tokens `%s`/`%d` e entradas vazias de propósito batem com o inglês. Enigmas que
 dependiam de trocadilhos em inglês foram reescritos como enigmas em português.
 
+## Limitações conhecidas
+
+- Alguns textos ainda exibem marcadores internos de tradução (por exemplo, `<<<PH1>>>` em
+  reações de raça e alguns diálogos). A correção desses pontos está em avaliação.
+- A tradução cobre o módulo principal (Arcanum). Os módulos extras que o UAP adiciona,
+  como as mini-campanhas do DLC oficial, não estão incluídos.
+
 ## Requisitos
 
 1. **Arcanum: Of Steamworks and Magick Obscura**, versão em inglês do jogo
@@ -79,10 +86,14 @@ instalação, execute o `CleanCache.bat` na pasta do jogo e abra o jogo de novo.
 Recomendado começar um jogo novo: o UAP avisa que saves antigos são incompatíveis, e os
 textos de módulo aparecem conforme você avança no jogo.
 
+Se a instalação deu certo, os menus do jogo já abrem em português.
+
 ## Solução de problemas
 
 - **Alguns textos continuam em inglês** → faça o passo 5 (copiar `mes` também para
   `modules\Arcanum\mes`) e rode o `CleanCache.bat` antes de testar de novo
+- **Um texto em português parece truncado ou com marcadores** → pode ser uma limitação
+  conhecida (veja acima); para textos que não atualizaram, rode o `CleanCache.bat`
 - **O jogo não abre pelo Steam depois do UAP** → comportamento documentado do patch: use o
   atalho criado pelo instalador do UAP, ou desative o overlay do Steam
 - **Não encontro a pasta do jogo** → procure a pasta que contém `data` e `modules`; no
